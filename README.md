@@ -144,11 +144,11 @@ thought.stemma.top(2)         # [("fehm-tr", 0.73), ("cortex", 0.27)]
 
 | Platform | Focus | Base |
 |----------|-------|------|
-| `nage-8b` | General purpose | Qwen3-8B |
-| `nm/fehm` | Arabic/Turkish | Qwen3-8B |
-| `nm/ming` | Code generation | Qwen3-8B |
-| `nm/bilge` | ML expertise | Qwen3-14B |
-| `nm/cortex` | Reasoning | Qwen3-14B |
+| `nage-8b` | General purpose | 8B open-weight |
+| `nm/fehm` | Arabic/Turkish | 8B open-weight |
+| `nm/ming` | Code generation | 8B open-weight |
+| `nm/bilge` | ML expertise | 14B open-weight |
+| `nm/cortex` | Reasoning | 14B open-weight |
 
 ## STRATUM Tiers
 
