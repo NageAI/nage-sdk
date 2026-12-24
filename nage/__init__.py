@@ -1,7 +1,7 @@
 """
 nage — Python SDK
 ==================
-pip install nage
+pip install git+https://github.com/NageAI/nage-sdk
 
 Kullanım:
     import nage

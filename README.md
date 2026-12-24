@@ -3,8 +3,12 @@
 Python SDK for [Nage AI](https://nage.ai) — source-attributed intelligence via SEDIM + STRATUM.
 
 ```bash
-pip install nage
+pip install git+https://github.com/NageAI/nage-sdk
 ```
+
+This client is not on PyPI. The `nage` package there is an unrelated project.
+Our published package is `nage-ai`; it has a different API (`nage.Nage`), so the
+examples below do not apply to it. Both import as `nage`: install only one.
 
 ## Quick Start (OpenAI-compatible)
 
