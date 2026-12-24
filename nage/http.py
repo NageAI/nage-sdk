@@ -33,7 +33,7 @@ def _raise_for_status(status_code: int, body: dict):
 
 def parse_thought_response(data: dict) -> ThoughtResponse:
     """Parse API response into ThoughtResponse."""
-    stemma_data = data.get("stemma", {})
+    stemma_data = data.get("stemma") or {}
     entries = [
         STEMMAEntry(
             varve=e.get("varve", ""),
@@ -41,13 +41,13 @@ def parse_thought_response(data: dict) -> ThoughtResponse:
             layer=e.get("layer", ""),
             source=e.get("source"),
         )
-        for e in stemma_data.get("entries", [])
+        for e in stemma_data.get("entries") or []
     ]
     stemma = STEMMA(
-        weights=stemma_data.get("weights", {}),
-        dominant_layer=stemma_data.get("dominant_layer", ""),
-        dominant_varve=stemma_data.get("dominant_varve", ""),
-        entropy=stemma_data.get("entropy", 0.0),
+        weights=stemma_data.get("weights") or {},
+        dominant_layer=stemma_data.get("dominant_layer") or "",
+        dominant_varve=stemma_data.get("dominant_varve") or "",
+        entropy=stemma_data.get("entropy"),
         entries=entries,
     )
     knowledge = [
@@ -57,14 +57,14 @@ def parse_thought_response(data: dict) -> ThoughtResponse:
             weight=k.get("weight", 0.0),
             confidence=k.get("confidence", 0.0),
         )
-        for k in data.get("knowledge", [])
+        for k in data.get("knowledge") or []
     ]
     return ThoughtResponse(
         thought_id=data.get("thought_id", ""),
         response=data.get("response", ""),
         stemma=stemma,
         knowledge=knowledge,
-        meta=data.get("meta", {}),
+        meta=data.get("meta") or {},
     )
 
 
@@ -81,10 +81,10 @@ def parse_thought_chunk(line: str) -> Optional[ThoughtChunk]:
     if data.get("stemma"):
         s = data["stemma"]
         stemma = STEMMA(
-            weights=s.get("weights", {}),
-            dominant_layer=s.get("dominant_layer", ""),
-            dominant_varve=s.get("dominant_varve", ""),
-            entropy=s.get("entropy", 0.0),
+            weights=s.get("weights") or {},
+            dominant_layer=s.get("dominant_layer") or "",
+            dominant_varve=s.get("dominant_varve") or "",
+            entropy=s.get("entropy"),
         )
 
     return ThoughtChunk(
