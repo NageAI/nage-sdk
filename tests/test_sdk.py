@@ -226,3 +226,62 @@ class TestHTTPErrors:
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
+
+
+# ── null alanlar (sunucu değeri vermedi) ──────────────────────────────────
+
+NULLS = {"thought_id": "t", "response": "Merhaba", "stemma": None, "knowledge": None, "meta": None}
+
+
+def _parsers():
+    from nage import _parse_think_response
+    from nage.http import parse_thought_response
+    return [_parse_think_response, parse_thought_response]
+
+
+class TestNullFields:
+    @pytest.mark.parametrize("i", [0, 1])
+    def test_null_stemma_knowledge_meta(self, i):
+        r = _parsers()[i](dict(NULLS))
+        assert r.response == "Merhaba" and r.knowledge == [] and r.meta == {}
+        assert r.stemma.weights == {} and r.stemma.dominant_varve == ""
+        assert r.stemma.entropy is None                 # bilinmiyor, 0.0 değil
+        assert "STEMMA" in repr(r)
+
+    @pytest.mark.parametrize("i", [0, 1])
+    @pytest.mark.parametrize("stemma", [{}, {"weights": {"a": 1.0}}, {"weights": None, "entropy": None}])
+    def test_missing_entropy_is_none(self, i, stemma):
+        assert _parsers()[i]({"stemma": stemma}).stemma.entropy is None
+
+    @pytest.mark.parametrize("i", [0, 1])
+    def test_measured_zero_entropy_is_kept(self, i):
+        s = _parsers()[i]({"stemma": {"weights": {"a": 1.0}, "entropy": 0.0}}).stemma
+        assert s.entropy == 0.0 and s.weights == {"a": 1.0}
+
+    def test_chunk_without_entropy(self):
+        from nage.http import parse_thought_chunk
+        c = parse_thought_chunk('data: {"delta": "a", "stemma": {"weights": null, "dominant_varve": "v"}}')
+        assert c.stemma.entropy is None and c.stemma.weights == {}
+
+    @pytest.mark.parametrize("argv,want", [
+        (["think", "q", "--stemma"], ["Merhaba", "STEMMA: not available"]),
+        (["varve", "test", "v1"], ["Response: Merhaba", "STEMMA: not available"]),
+    ])
+    @pytest.mark.parametrize("stemma", [None, {"weights": None}])
+    def test_cli_null_stemma(self, monkeypatch, capsys, argv, want, stemma):
+        from nage.cli import main as cli
+        monkeypatch.setattr(cli, "_request", lambda *a, **k: {**NULLS, "stemma": stemma})
+        monkeypatch.setattr("sys.argv", ["nage", *argv])
+        cli.main()
+        out = capsys.readouterr().out
+        assert all(w in out for w in want)
+
+    def test_cli_shows_weights(self, monkeypatch, capsys):
+        from nage.cli import main as cli
+        monkeypatch.setattr(cli, "_request", lambda *a, **k: {
+            "response": "x", "stemma": {"weights": {"a": 0.7}, "dominant_varve": "a"}})
+        for argv in (["think", "q", "--stemma"], ["varve", "test", "v1"]):
+            monkeypatch.setattr("sys.argv", ["nage", *argv])
+            cli.main()
+        out = capsys.readouterr().out
+        assert out.count("0.7") == 2 and "Dominant: a" in out and "not available" not in out

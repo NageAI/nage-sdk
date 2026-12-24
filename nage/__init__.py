@@ -57,7 +57,7 @@ class STEMMA:
     weights:        dict[str, float]
     dominant_layer: str
     dominant_varve: str
-    entropy:        float
+    entropy:        Optional[float]    # None = sunucu vermedi (0.0 değil)
 
     def __repr__(self):
         parts = sorted(self.weights.items(), key=lambda x: x[1], reverse=True)
@@ -339,12 +339,14 @@ class _HTTPClient:
 
 # ── Response Parsers ──────────────────────────────────────────────────────────
 
-def _parse_stemma(data: dict) -> STEMMA:
+def _parse_stemma(data: Optional[dict]) -> STEMMA:
+    # `stemma: null` = sunucu atıfı vermedi. Boş STEMMA döner; entropi uydurulmaz.
+    data = data or {}
     return STEMMA(
-        weights=data.get("weights", {}),
-        dominant_layer=data.get("dominant_layer", ""),
-        dominant_varve=data.get("dominant_varve", ""),
-        entropy=data.get("entropy", 0.0),
+        weights=data.get("weights") or {},
+        dominant_layer=data.get("dominant_layer") or "",
+        dominant_varve=data.get("dominant_varve") or "",
+        entropy=data.get("entropy"),
     )
 
 
@@ -370,7 +372,7 @@ def _parse_gamma(data: dict | None) -> Optional[Gamma]:
 
 
 def _parse_think_response(data: dict) -> ThinkResponse:
-    stemma = _parse_stemma(data.get("stemma", {}))
+    stemma = _parse_stemma(data.get("stemma"))
     knowledge = [
         KnowledgeSource(
             varve=k.get("varve", ""),
@@ -379,14 +381,14 @@ def _parse_think_response(data: dict) -> ThinkResponse:
             confidence=k.get("confidence", 0.0),
             cutoff=k.get("cutoff"),
         )
-        for k in data.get("knowledge", [])
+        for k in data.get("knowledge") or []
     ]
     return ThinkResponse(
         thought_id=data.get("thought_id", ""),
         response=data.get("response", ""),
         stemma=stemma,
         knowledge=knowledge,
-        meta=data.get("meta", {}),
+        meta=data.get("meta") or {},
         # Phase A — KLM γ + audit_id when present
         gamma=_parse_gamma(data.get("gamma")),
         audit_id=data.get("audit_id"),

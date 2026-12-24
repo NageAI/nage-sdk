@@ -136,7 +136,7 @@ Every response carries its knowledge lineage:
 thought.stemma.weights        # {"fehm-tr": 0.73, "cortex": 0.27}
 thought.stemma.dominant_varve # "FEHM/tr"
 thought.stemma.dominant_layer # "FEHM"
-thought.stemma.entropy        # 0.61
+thought.stemma.entropy        # 0.61 (None if the server did not return it)
 thought.stemma.top(2)         # [("fehm-tr", 0.73), ("cortex", 0.27)]
 ```
 

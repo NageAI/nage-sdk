@@ -19,7 +19,7 @@ class STEMMA:
     weights: Dict[str, float]
     dominant_layer: str
     dominant_varve: str
-    entropy: float
+    entropy: Optional[float]  # None = the server did not give it (not 0.0)
     entries: List[STEMMAEntry] = field(default_factory=list)
 
     def __repr__(self):

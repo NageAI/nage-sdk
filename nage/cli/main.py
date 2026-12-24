@@ -133,11 +133,13 @@ def cmd_think(args):
     })
     print(result.get("response", ""))
     if args.stemma:
-        stemma = result.get("stemma", {})
-        weights = stemma.get("weights", {})
+        stemma = result.get("stemma") or {}
+        weights = stemma.get("weights")
         if weights:
             print(f"\nSTEMMA: {json.dumps(weights, indent=2)}")
-            print(f"Dominant: {stemma.get('dominant_varve', '?')}")
+            print(f"Dominant: {stemma.get('dominant_varve') or '?'}")
+        else:
+            print("\nSTEMMA: not available")
 
 
 def cmd_varve_list(args):
@@ -183,8 +185,8 @@ def cmd_varve_test(args):
         "varve_hint": args.varve_id,
     })
     print(f"Response: {result.get('response', '')[:200]}")
-    stemma = result.get("stemma", {})
-    print(f"STEMMA: {json.dumps(stemma.get('weights', {}))}")
+    weights = (result.get("stemma") or {}).get("weights")
+    print(f"STEMMA: {json.dumps(weights) if weights else 'not available'}")
 
 
 def cmd_varve_health(args):
